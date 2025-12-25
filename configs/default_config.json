@@ -1,0 +1,60 @@
+{
+  "_description": "Default configuration settings for all RNAMotif MCP scripts",
+  "_version": "1.0.0",
+
+  "common": {
+    "timeout": 300,
+    "verbose": false,
+    "strict_mode": false,
+    "include_metadata": true
+  },
+
+  "paths": {
+    "descriptors_dir": "repo/rnamotif/test",
+    "efndata_dir": "repo/rnamotif/efndata",
+    "tools_dir": "repo/rnamotif/src"
+  },
+
+  "output": {
+    "include_header": true,
+    "format_results": true,
+    "save_metadata": true
+  },
+
+  "performance": {
+    "max_file_size_mb": 100,
+    "max_execution_time_s": 600,
+    "memory_limit_mb": 512
+  },
+
+  "validation": {
+    "check_input_files": true,
+    "validate_fasta": true,
+    "check_file_permissions": true
+  },
+
+  "motif_types": {
+    "trna": {
+      "default_descriptor": "trna.descr",
+      "alternative": "trna.general.descr"
+    },
+    "ire": {
+      "default_descriptor": "ire.descr",
+      "scoring": true
+    },
+    "pseudoknot": {
+      "default_descriptor": "pk1.descr",
+      "types": ["pk1", "pk_j1+2"]
+    },
+    "hairpin": {
+      "default_descriptor": "bulge.descr",
+      "types": ["bulge", "score1", "score2"]
+    }
+  },
+
+  "notes": {
+    "usage": "This file provides default settings for all RNAMotif scripts",
+    "override": "Individual script configs override these defaults",
+    "environment": "Designed for ./env conda environment"
+  }
+}

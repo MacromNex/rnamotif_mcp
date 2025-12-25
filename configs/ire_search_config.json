@@ -1,0 +1,40 @@
+{
+  "_description": "Configuration for Iron Response Element (IRE) motif search",
+  "_source": "Extracted from examples/use_case_2_ire_search.py",
+
+  "descriptor": "ire.descr",
+  "motif_type": "IRE",
+  "description": "Iron Response Element stem-loop structure found in mRNAs",
+
+  "search_parameters": {
+    "strict_mode": false,
+    "timeout": 300,
+    "verbose": false
+  },
+
+  "scoring": {
+    "min_score": 0.0,
+    "max_score": 1.0,
+    "default_threshold": 0.0,
+    "apply_filtering": true
+  },
+
+  "output": {
+    "include_header": true,
+    "include_metadata": true,
+    "include_scores": true,
+    "sort_by_score": true
+  },
+
+  "processing": {
+    "max_results": null,
+    "filter_by_score": true,
+    "parse_sequence_info": true
+  },
+
+  "notes": {
+    "performance": "Fast execution (~15 seconds on test data)",
+    "typical_matches": "~13 matches on E. coli genome",
+    "score_interpretation": "Higher scores indicate better structural matches"
+  }
+}

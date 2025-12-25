@@ -1,0 +1,48 @@
+{
+  "_description": "Configuration for RNAMotif results formatting and processing",
+  "_source": "Extracted from examples/use_case_5_format_results.py",
+
+  "available_tools": ["rmfmt", "rmprune", "rm2ct"],
+  "timeout": 120,
+
+  "rmfmt": {
+    "format": "view",
+    "sort_max": 30,
+    "description": "Format rnamotif output for viewing with line breaks and alignment",
+    "formats": {
+      "view": "Line-oriented view format (-l)",
+      "align": "Alignment format (-a)",
+      "both": "Both alignment and line formats (-a -l)"
+    }
+  },
+
+  "rmprune": {
+    "description": "Remove redundant solutions that differ only by 'unzipped' base pairs",
+    "typical_reduction": "Removes duplicates and near-duplicates",
+    "use_case": "Clean up results before further analysis"
+  },
+
+  "rm2ct": {
+    "description": "Convert rnamotif output to CT format for structure visualization",
+    "output_format": "Connectivity table format",
+    "use_case": "Structure visualization in RNA drawing tools"
+  },
+
+  "output": {
+    "include_header": true,
+    "preserve_original": true,
+    "include_metadata": true
+  },
+
+  "processing": {
+    "chain_tools": false,
+    "validate_input": true,
+    "handle_large_files": true
+  },
+
+  "notes": {
+    "performance": "Very fast execution (~5 seconds)",
+    "recommended_workflow": "Search -> rmprune -> rmfmt -> visualization",
+    "file_size_limits": "Sort operations limited by sort_max parameter"
+  }
+}

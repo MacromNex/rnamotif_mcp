@@ -1,0 +1,30 @@
+{
+  "_description": "Configuration for tRNA motif search",
+  "_source": "Extracted from examples/use_case_1_trna_search.py",
+
+  "descriptor": "trna.descr",
+  "motif_type": "tRNA",
+  "description": "Transfer RNA cloverleaf structure",
+
+  "search_parameters": {
+    "strict_mode": false,
+    "timeout": 300,
+    "verbose": false
+  },
+
+  "alternative_descriptors": {
+    "general": "trna.general.descr",
+    "restrictive": "trna.descr"
+  },
+
+  "output": {
+    "include_header": true,
+    "include_metadata": true
+  },
+
+  "notes": {
+    "performance": "Works well with genome-scale data like E. coli",
+    "recommended_descriptor": "trna.general.descr for better match rates",
+    "expected_matches": "425+ matches on E. coli genome"
+  }
+}

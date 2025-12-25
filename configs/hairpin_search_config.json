@@ -1,0 +1,42 @@
+{
+  "_description": "Configuration for hairpin motif search",
+  "_source": "Extracted from examples/use_case_4_hairpin_search.py",
+
+  "hairpin_type": "bulge",
+  "motif_type": "Hairpin",
+  "description": "RNA hairpin structure with stem and loop",
+
+  "search_parameters": {
+    "strict_mode": false,
+    "timeout": 300,
+    "verbose": false
+  },
+
+  "hairpin_types": {
+    "bulge": {
+      "descriptor": "bulge.descr",
+      "description": "Hairpin with bulge loop"
+    },
+    "score1": {
+      "descriptor": "score1.descr",
+      "description": "Scored hairpin structure (variant 1)"
+    },
+    "score2": {
+      "descriptor": "score2.descr",
+      "description": "Scored hairpin structure (variant 2)"
+    }
+  },
+
+  "output": {
+    "include_header": true,
+    "include_metadata": true,
+    "include_hairpin_type": true
+  },
+
+  "notes": {
+    "performance": "Fast execution (~8 seconds)",
+    "recommended_type": "bulge for general hairpin detection",
+    "scoring_variants": "score1 and score2 provide quality metrics",
+    "data_compatibility": "Works well with various sequence types"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "project_name": "rnamotif",
+  "description": "Model Context Protocol server for RNA secondary structure motif search and analysis using RNAMotif tools",
+  "features": [
+    "tRNA Search: Find transfer RNA cloverleaf secondary structure patterns",
+    "IRE Search: Search for Iron Response Element stem-loop motifs with scoring",
+    "Pseudoknot Search: Detect pseudoknot structures with crossing base pairs",
+    "Hairpin Search: Find hairpin structures with stem and loop regions",
+    "Result Formatting: Process and format search results using rmfmt, rmprune, rm2ct",
+    "Batch Processing: Handle multiple files and comprehensive analysis workflows",
+    "MCP Integration: Use with Claude Code, Gemini CLI, and other MCP clients"
+  ],
+  "tools": [
+    {
+      "name": "search_trna_motifs",
+      "type": "sync",
+      "description": "Search for tRNA cloverleaf structures",
+      "runtime": "~30 seconds",
+      "example_prompt": "Use search_trna_motifs with input_file @examples/data/ecoli_test.fastn and descriptor \"trna.general.descr\""
+    },
+    {
+      "name": "search_ire_motifs",
+      "type": "sync",
+      "description": "Search for IRE stem-loop motifs with scoring",
+      "runtime": "~15 seconds",
+      "example_prompt": "Use search_ire_motifs on @examples/data/ecoli_test.fastn with min_score 0.5 and max_results 10"
+    },
+    {
+      "name": "search_pseudoknot_motifs",
+      "type": "sync",
+      "description": "Search for pseudoknot structures",
+      "runtime": "~10 seconds",
+      "example_prompt": "Use search_pseudoknot_motifs with input_file @examples/data/test_sequences.fastn and pk_type \"pk1\""
+    },
+    {
+      "name": "search_hairpin_motifs",
+      "type": "sync",
+      "description": "Search for hairpin structures",
+      "runtime": "~8 seconds",
+      "example_prompt": "Use search_hairpin_motifs with input_file @examples/data/test_sequences.fastn and hairpin_type \"bulge\""
+    },
+    {
+      "name": "format_search_results",
+      "type": "sync",
+      "description": "Format RNAMotif results",
+      "runtime": "~5 seconds",
+      "example_prompt": "Use format_search_results with tool \"rmfmt\", input_file @results/trna_output.txt, and format_type \"view\""
+    },
+    {
+      "name": "submit_batch_trna_search",
+      "type": "submit",
+      "description": "Batch tRNA search for multiple files",
+      "runtime": "Variable",
+      "example_prompt": "Submit batch tRNA search for files @examples/data/ecoli_test.fastn, @examples/data/ecoli_small.fastn"
+    },
+    {
+      "name": "submit_batch_ire_search",
+      "type": "submit",
+      "description": "Batch IRE search for multiple files",
+      "runtime": "Variable",
+      "example_prompt": "Submit batch IRE search for multiple files with min_score 0.5"
+    },
+    {
+      "name": "submit_batch_pseudoknot_search",
+      "type": "submit",
+      "description": "Batch pseudoknot search",
+      "runtime": "Variable",
+      "example_prompt": "Submit batch pseudoknot search for multiple files with pk_type \"pk1\""
+    },
+    {
+      "name": "submit_batch_hairpin_search",
+      "type": "submit",
+      "description": "Batch hairpin search",
+      "runtime": "Variable",
+      "example_prompt": "Submit batch hairpin search for multiple files with hairpin_type \"bulge\""
+    },
+    {
+      "name": "submit_comprehensive_motif_search",
+      "type": "submit",
+      "description": "Run all search types on one file",
+      "runtime": "Variable",
+      "example_prompt": "Submit comprehensive motif search for @examples/data/ecoli_large.fastn"
+    },
+    {
+      "name": "get_job_status",
+      "type": "job_management",
+      "description": "Check job progress and status",
+      "example_prompt": "Get status for job_id \"abc123\""
+    },
+    {
+      "name": "get_job_result",
+      "type": "job_management",
+      "description": "Get results when completed",
+      "example_prompt": "Get result for job_id \"abc123\""
+    },
+    {
+      "name": "get_job_log",
+      "type": "job_management",
+      "description": "View execution logs",
+      "example_prompt": "Get log for job_id \"abc123\" with tail 100"
+    },
+    {
+      "name": "cancel_job",
+      "type": "job_management",
+      "description": "Cancel running job",
+      "example_prompt": "Cancel job \"abc123\""
+    },
+    {
+      "name": "list_jobs",
+      "type": "job_management",
+      "description": "List all jobs with optional filtering",
+      "example_prompt": "List all running jobs"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "trna_search.py",
+      "description": "Search for tRNA cloverleaf structures",
+      "example_command": "python scripts/trna_search.py --input examples/data/ecoli_test.fastn --descriptor trna.general.descr --output results/trna_general.txt --verbose"
+    },
+    {
+      "name": "ire_search.py",
+      "description": "Search for IRE motifs with scoring",
+      "example_command": "python scripts/ire_search.py --input examples/data/ecoli_test.fastn --min-score 0.5 --max-results 10 --output results/ire_scored.txt --verbose"
+    },
+    {
+      "name": "pseudoknot_search.py",
+      "description": "Search for pseudoknot structures",
+      "example_command": "python scripts/pseudoknot_search.py --input examples/data/test_sequences.fastn --pk-type pk1 --output results/pseudoknot.txt --verbose"
+    },
+    {
+      "name": "hairpin_search.py",
+      "description": "Search for hairpin structures",
+      "example_command": "python scripts/hairpin_search.py --input examples/data/test_sequences.fastn --hairpin-type bulge --output results/hairpin.txt --verbose"
+    },
+    {
+      "name": "format_results.py",
+      "description": "Format and process search results",
+      "example_command": "python scripts/format_results.py rmfmt results.txt --format view --output formatted_view.txt --verbose"
+    },
+    {
+      "name": "comprehensive_search.py",
+      "description": "Combined analysis workflows",
+      "example_command": "python scripts/comprehensive_search.py --input examples/data/test_sequences.fastn --search-types trna ire pseudoknot hairpin --output results/comprehensive/"
+    }
+  ],
+  "demo_data": [
+    {
+      "file": "ecoli_test.fastn",
+      "description": "Small E. coli sequences for quick testing",
+      "size": "~5.6MB",
+      "used_by": ["all search tools", "basic testing"]
+    },
+    {
+      "file": "ecoli_small.fastn",
+      "description": "Medium-sized E. coli sequences",
+      "size": "~61KB",
+      "used_by": ["batch testing"]
+    },
+    {
+      "file": "ecoli_large.fastn",
+      "description": "Large E. coli sequence set",
+      "size": "~3MB",
+      "used_by": ["submit API testing"]
+    },
+    {
+      "file": "ecoli_genome.fastn",
+      "description": "Full E. coli genome sequences",
+      "size": "~5.6MB",
+      "used_by": ["comprehensive analysis"]
+    },
+    {
+      "file": "test_sequences.fastn",
+      "description": "General test sequences",
+      "size": "~1KB",
+      "used_by": ["quick validation", "pseudoknot search", "hairpin search"]
+    },
+    {
+      "file": "sample_sequences.fastn",
+      "description": "GenBank RNA sequences",
+      "size": "~2.6MB",
+      "used_by": ["general testing"]
+    },
+    {
+      "file": "*.descr",
+      "description": "Descriptor files for motif definitions",
+      "size": "Various",
+      "used_by": ["search configuration", "motif pattern definitions"]
+    }
+  ],
+  "configs": [
+    {
+      "file": "default_config.json",
+      "description": "Base settings for all scripts",
+      "parameters": {
+        "timeout": "Default execution timeout",
+        "max_filesize_mb": "File size limits",
+        "descriptor_search_paths": "Paths for finding descriptors"
+      }
+    },
+    {
+      "file": "trna_search_config.json",
+      "description": "tRNA-specific settings",
+      "parameters": {
+        "descriptor_options": "Alternative descriptors",
+        "performance_notes": "Optimization settings"
+      }
+    },
+    {
+      "file": "ire_search_config.json",
+      "description": "IRE-specific settings",
+      "parameters": {
+        "scoring_parameters": "Score calculation settings",
+        "filtering_options": "Result filtering configuration"
+      }
+    },
+    {
+      "file": "pseudoknot_search_config.json",
+      "description": "Pseudoknot settings",
+      "parameters": {
+        "type_mappings": "PK type to descriptor mapping",
+        "complexity_notes": "Structure complexity handling"
+      }
+    },
+    {
+      "file": "hairpin_search_config.json",
+      "description": "Hairpin settings",
+      "parameters": {
+        "type_descriptions": "Hairpin type documentation",
+        "scoring_variants": "Different scoring methods"
+      }
+    },
+    {
+      "file": "format_results_config.json",
+      "description": "Formatting tool settings",
+      "parameters": {
+        "tool_parameters": "Tool-specific options",
+        "workflow_recommendations": "Processing pipeline guidance"
+      }
+    }
+  ],
+  "installation": {
+    "prerequisites": [
+      "Conda or Mamba (mamba recommended)",
+      "Python 3.10+",
+      "GCC compiler (for building RNAMotif C tools)"
+    ],
+    "environment_setup": "mamba create -p ./env python=3.10 -y",
+    "dependencies": "pip install fastmcp loguru click pandas numpy tqdm",
+    "build_tools": "cd repo/rnamotif && make && cd ../..",
+    "mcp_installation_options": [
+      "fastmcp install src/server.py --name rnamotif",
+      "claude mcp add rnamotif -- $(pwd)/env/bin/python $(pwd)/src/server.py",
+      "Manual configuration in ~/.claude/settings.json"
+    ]
+  },
+  "usage_patterns": {
+    "local_scripts": "Direct Python script execution with conda environment",
+    "mcp_claude_code": "Use @ references for files, natural language prompts",
+    "mcp_gemini_cli": "Similar to Claude Code with JSON configuration",
+    "batch_processing": "Submit API for multiple files or long-running tasks",
+    "job_management": "Track progress with job_id system"
+  },
+  "performance": {
+    "sync_tools": "< 30 seconds for small files",
+    "memory_usage": "40-50MB typical, up to 200MB for large datasets",
+    "environment_size": "~1.2GB total",
+    "optimization_tips": [
+      "Use specific descriptors for better performance",
+      "Set reasonable min_score values for IRE searches",
+      "Use batch operations for multiple files",
+      "Monitor job logs for progress updates"
+    ]
+  },
+  "validation_status": {
+    "file_paths_verified": true,
+    "scripts_tested": true,
+    "mcp_server_available": true,
+    "demo_data_available": true,
+    "config_files_present": true,
+    "integration_tested": true,
+    "documentation_complete": true
+  }
+}

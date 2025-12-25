@@ -1,0 +1,85 @@
+{
+  "test_date": "2025-12-24T15:45:51.340659",
+  "server_path": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/src/server.py",
+  "test_data_dir": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data",
+  "tests": {
+    "server_startup": {
+      "status": "passed",
+      "output": "Server imports successfully",
+      "error": null,
+      "details": "Server imports and initializes correctly"
+    },
+    "tool_listing": {
+      "status": "passed",
+      "output": "Found 15 tools\n  - cancel_job\n  - format_search_results\n  - get_job_log\n  - get_job_result\n  - get_job_status\n  - list_jobs\n  - search_hairpin_motifs\n  - search_ire_motifs\n  - search_pseudoknot_motifs\n  - search_trna_motifs\n  - submit_batch_hairpin_search\n  - submit_batch_ire_search\n  - submit_batch_pseudoknot_search\n  - submit_batch_trna_search\n  - submit_comprehensive_motif_search",
+      "error": "<string>:1: RuntimeWarning: coroutine 'FastMCP.get_tools' was never awaited\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback"
+    },
+    "sync_tools": {
+      "status": "failed",
+      "tools_tested": 4,
+      "tools_passed": 0,
+      "details": {
+        "search_trna_motifs": {
+          "status": "error",
+          "error": "FunctionTool.run() got an unexpected keyword argument 'input_file'",
+          "params": {
+            "input_file": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data/ecoli_test.fastn"
+          }
+        },
+        "search_ire_motifs": {
+          "status": "error",
+          "error": "FunctionTool.run() got an unexpected keyword argument 'input_file'",
+          "params": {
+            "input_file": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data/ecoli_test.fastn"
+          }
+        },
+        "search_pseudoknot_motifs": {
+          "status": "error",
+          "error": "FunctionTool.run() got an unexpected keyword argument 'input_file'",
+          "params": {
+            "input_file": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data/ecoli_test.fastn"
+          }
+        },
+        "search_hairpin_motifs": {
+          "status": "error",
+          "error": "FunctionTool.run() got an unexpected keyword argument 'input_file'",
+          "params": {
+            "input_file": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data/ecoli_test.fastn"
+          }
+        }
+      }
+    },
+    "job_management": {
+      "status": "failed",
+      "list_jobs_result": {
+        "status": "error",
+        "error": "FunctionTool.run() missing 1 required positional argument: 'arguments'",
+        "params": {}
+      }
+    },
+    "submit_workflow": {
+      "status": "failed",
+      "error": "Failed to submit job",
+      "submit_result": {
+        "status": "error",
+        "error": "FunctionTool.run() got an unexpected keyword argument 'input_files'",
+        "params": {
+          "input_files": [
+            "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data/ecoli_test.fastn",
+            "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/examples/data/ecoli_small.fastn"
+          ],
+          "job_name": "integration_test"
+        }
+      }
+    }
+  },
+  "issues": [],
+  "summary": {
+    "total_tests": 5,
+    "passed": 2,
+    "failed": 3,
+    "errors": 0,
+    "pass_rate": "40.0%",
+    "overall_status": "FAILED"
+  }
+}

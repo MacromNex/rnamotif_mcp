@@ -1,0 +1,38 @@
+{
+  "_description": "Configuration for pseudoknot motif search",
+  "_source": "Extracted from examples/use_case_3_pseudoknot_search.py",
+
+  "pk_type": "pk1",
+  "motif_type": "Pseudoknot",
+  "description": "RNA pseudoknot structure with crossing base pairs",
+
+  "search_parameters": {
+    "strict_mode": false,
+    "timeout": 300,
+    "verbose": false
+  },
+
+  "pseudoknot_types": {
+    "pk1": {
+      "descriptor": "pk1.descr",
+      "description": "Simple H-type pseudoknot"
+    },
+    "pk_j1+2": {
+      "descriptor": "pk_j1+2.descr",
+      "description": "Complex pseudoknot with multiple stems"
+    }
+  },
+
+  "output": {
+    "include_header": true,
+    "include_metadata": true,
+    "include_pk_type": true
+  },
+
+  "notes": {
+    "performance": "Quick execution (~10 seconds)",
+    "data_requirements": "Needs specific sequence contexts for matches",
+    "complexity": "Pseudoknots are complex structures requiring larger datasets",
+    "recommendations": "Use genome-scale data for realistic results"
+  }
+}
