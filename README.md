@@ -58,28 +58,30 @@ The rnamotif MCP provides access to RNA secondary structure search and analysis 
 - Python 3.10+
 - GCC compiler (for building RNAMotif C tools)
 
-### Create Environment
+### Quick Setup
+
+The easiest way to set up the environment is using the provided setup script:
 
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp
-
-# Create conda environment (use mamba if available)
-mamba create -p ./env python=3.10 -y
-# or: conda create -p ./env python=3.10 -y
-
-# Activate environment
-mamba activate ./env
-# or: conda activate ./env
+cd rnamotif_mcp
+bash quick_setup.sh
 ```
 
-### Install Dependencies
+This will automatically create the environment and install all dependencies.
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
 
 ```bash
+# Create conda environment
+mamba create -p ./env python=3.10 -y
+mamba activate ./env
+
 # Install MCP dependencies
 pip install fastmcp loguru click pandas numpy tqdm
 
-# Build RNAMotif C tools (if not already built)
+# Build RNAMotif C tools
 cd repo/rnamotif
 make
 cd ../..
