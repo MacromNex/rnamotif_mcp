@@ -56,7 +56,8 @@ The rnamotif MCP provides access to RNA secondary structure search and analysis 
 ### Prerequisites
 - Conda or Mamba (mamba recommended for faster installation)
 - Python 3.10+
-- GCC compiler (for building RNAMotif C tools)
+- GCC, GNU make, flex and bison (to build the RNAMotif C tools;
+  `quick_setup.sh` installs flex/bison into `./env` for you)
 
 ### Quick Setup
 
