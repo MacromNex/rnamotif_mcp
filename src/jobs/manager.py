@@ -1,5 +1,6 @@
 """Job management for long-running tasks."""
 
+import os
 import sys
 import uuid
 import json
@@ -261,11 +262,20 @@ class JobManager:
         return {"status": "success", "jobs": jobs, "total": len(jobs)}
 
     def _save_metadata(self, job_id: str, metadata: Dict):
-        """Save job metadata to disk."""
+        """Save job metadata to disk atomically.
+
+        Writes to a unique temp file and renames it, so a concurrent
+        get_job_status()/_load_metadata() never sees a torn file.
+        """
         meta_file = self.jobs_dir / job_id / "metadata.json"
         meta_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(meta_file, 'w') as f:
+        tmp_file = meta_file.with_name(
+            f"{meta_file.name}.tmp.{os.getpid()}.{threading.get_ident()}")
+        with open(tmp_file, 'w') as f:
             json.dump(metadata, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_file, meta_file)
 
     def _load_metadata(self, job_id: str) -> Optional[Dict]:
         """Load job metadata from disk."""
