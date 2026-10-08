@@ -186,7 +186,7 @@ python scripts/format_results.py rm2ct results.txt \
 
 ```bash
 # Install MCP server for Claude Code
-fastmcp install claude-code src/server.py --name rnamotif
+fastmcp install claude-code src/server.py --name rnamotif --with loguru
 ```
 
 ### Option 2: Manual Installation for Claude Code
