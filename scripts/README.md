@@ -62,7 +62,7 @@ python scripts/format_results.py rmfmt results/trna_results.txt --format view --
 ### With Custom Config
 
 ```bash
-python scripts/trna_search.py --input FILE --output FILE --config configs/custom.json
+python scripts/trna_search.py --input FILE --output FILE --config configs/trna_search_config.json
 ```
 
 ### Command-line Options
@@ -147,7 +147,10 @@ python scripts/format_results.py rmfmt results/uc_001/working_trna_results.txt -
 
 ### Default Configuration
 
-All scripts use `configs/default_config.json` as base configuration, with script-specific configs overriding defaults.
+Each script ships its own defaults in code. Pass a JSON file with `--config` to override them;
+`configs/default_config.json` documents the shared defaults (it is not auto-loaded). A config file may be
+flat (`{"timeout": 600}`) or use the shipped sections (`common`, `search_parameters`, ...), which are
+flattened automatically. Precedence: built-in defaults < `--config` file < explicit CLI flags.
 
 ### Custom Configuration Example
 

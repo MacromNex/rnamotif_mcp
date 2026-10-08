@@ -239,3 +239,37 @@ def run_batch_search(files, run_one, output_dir: Optional[str] = None, **kwargs)
             print(f"❌ {f}: {err}")
             failures += 1
     return 1 if failures else 0
+
+
+# Sections used by the shipped config files (configs/*.json). Their keys are
+# flattened so that e.g. {"search_parameters": {"timeout": 30}} actually sets
+# config["timeout"].
+_CONFIG_SECTIONS = ("common", "search_parameters", "output", "performance", "validation")
+
+
+def load_config(path: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Load a JSON config file into a flat dict the scripts understand.
+
+    Accepts either a flat mapping (``{"strict_mode": true}``) or the shipped
+    nested schema (``{"search_parameters": {"strict_mode": true}}``). Nested
+    section keys are flattened; an explicit top-level key wins over a nested
+    one. Raises ValueError if the file is not a JSON object.
+    """
+    import json as _json
+
+    with open(path) as f:
+        raw = _json.load(f)
+    if not isinstance(raw, dict):
+        raise ValueError(f"Config file must contain a JSON object: {path}")
+
+    flat: Dict[str, Any] = {}
+    for section in _CONFIG_SECTIONS:
+        value = raw.get(section)
+        if isinstance(value, dict):
+            flat.update(value)
+    for key, value in raw.items():
+        if key.startswith("_") or key in _CONFIG_SECTIONS:
+            continue
+        if not isinstance(value, dict):  # keep top-level scalars only
+            flat[key] = value
+    return flat

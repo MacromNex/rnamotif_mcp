@@ -29,7 +29,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from lib.rnamotif import run_rnamotif_tool
 from lib.io import save_text, format_results_header
-from lib.utils import generate_execution_metadata
+from lib.utils import generate_execution_metadata, load_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -266,10 +266,7 @@ def main():
     args = parser.parse_args()
 
     # Load config if provided
-    config = None
-    if args.config:
-        with open(args.config) as f:
-            config = json.load(f)
+    config = load_config(args.config) if args.config else None
 
     # Prepare tool-specific kwargs
     kwargs = {

@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from lib.rnamotif import run_rnamotif_search
 from lib.io import validate_fasta_file, format_results_header, save_text
-from lib.utils import parse_scored_matches, filter_matches_by_criteria, format_match_summary, generate_execution_metadata, validate_score_range, split_input_files, run_batch_search
+from lib.utils import parse_scored_matches, filter_matches_by_criteria, format_match_summary, generate_execution_metadata, validate_score_range, split_input_files, run_batch_search, load_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -226,10 +226,7 @@ def main():
         return 1
 
     # Load config if provided
-    config = None
-    if args.config:
-        with open(args.config) as f:
-            config = json.load(f)
+    config = load_config(args.config) if args.config else None
 
     # Override config with CLI args
     kwargs = {
