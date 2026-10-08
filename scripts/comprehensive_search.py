@@ -128,10 +128,12 @@ def run_comprehensive_search(
     execution_time = time.time() - start_time
     successful_searches = sum(1 for r in results["searches"].values()
                             if r.get("status") == "success")
+    failed_searches = len(search_types) - successful_searches
 
     results["summary"] = {
         "total_searches": len(search_types),
         "successful_searches": successful_searches,
+        "failed_searches": failed_searches,
         "total_matches": total_matches,
         "execution_time_seconds": round(execution_time, 2)
     }
@@ -142,7 +144,13 @@ def run_comprehensive_search(
         json.dump(results, f, indent=2)
 
     results["results_file"] = str(results_file)
-    results["status"] = "success"
+    # Distinguish "finished" from "succeeded" (playbook R17).
+    if search_types and failed_searches and successful_searches == 0:
+        results["status"] = "error"
+    elif failed_searches:
+        results["status"] = "partial"
+    else:
+        results["status"] = "success"
 
     return results
 
@@ -214,13 +222,24 @@ def main():
     # Print summary
     if args.verbose:
         print(json.dumps(result, indent=2))
-    else:
-        summary = result["summary"]
-        print(f"Comprehensive search completed:")
-        print(f"  Searches run: {summary['successful_searches']}/{summary['total_searches']}")
-        print(f"  Total matches: {summary['total_matches']}")
-        print(f"  Execution time: {summary['execution_time_seconds']}s")
+    summary = result["summary"]
+    ok = summary["successful_searches"]
+    total = summary["total_searches"]
+    if total and ok == 0:
+        print(f"❌ Comprehensive search failed: 0/{total} searches succeeded")
         print(f"  Results saved to: {result['output_dir']}")
+        return 2
+    if ok < total:
+        print(f"⚠️ Comprehensive search partially completed: {ok}/{total} searches succeeded")
+        print(f"  Total matches: {summary['total_matches']}")
+        print(f"  Results saved to: {result['output_dir']}")
+        return 1
+    print("Comprehensive search completed:")
+    print(f"  Searches run: {ok}/{total}")
+    print(f"  Total matches: {summary['total_matches']}")
+    print(f"  Execution time: {summary['execution_time_seconds']}s")
+    print(f"  Results saved to: {result['output_dir']}")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
