@@ -185,7 +185,7 @@ python scripts/format_results.py rm2ct results.txt \
 
 ```bash
 # Install MCP server for Claude Code
-fastmcp install src/server.py --name rnamotif
+fastmcp install claude-code src/server.py --name rnamotif
 ```
 
 ### Option 2: Manual Installation for Claude Code
@@ -200,14 +200,14 @@ claude mcp list
 
 ### Option 3: Configure in settings.json
 
-Add to `~/.claude/settings.json`:
+Add to `~/.claude/settings.json` (replace `<ABS_PATH>` with the absolute path of this repository):
 
 ```json
 {
   "mcpServers": {
     "rnamotif": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/src/server.py"]
+      "command": "<ABS_PATH>/rnamotif_mcp/env/bin/python",
+      "args": ["<ABS_PATH>/rnamotif_mcp/src/server.py"]
     }
   }
 }
@@ -278,14 +278,14 @@ In Claude Code, use `@` to reference files and directories:
 
 ### Configuration
 
-Add to `~/.gemini/settings.json`:
+Add to `~/.gemini/settings.json` (replace `<ABS_PATH>` with the absolute path of this repository):
 
 ```json
 {
   "mcpServers": {
     "rnamotif": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/src/server.py"]
+      "command": "<ABS_PATH>/rnamotif_mcp/env/bin/python",
+      "args": ["<ABS_PATH>/rnamotif_mcp/src/server.py"]
     }
   }
 }
@@ -353,7 +353,7 @@ These tools return a job_id for tracking (> 10 minutes or batch processing):
 python scripts/trna_search.py \
   --input examples/data/ecoli_test.fastn \
   --descriptor trna.general.descr \
-  --output results/ecoli_trna/ \
+  --output results/ecoli_trna.txt \
   --verbose
 ```
 
@@ -399,7 +399,7 @@ Run search_ire_motifs on @examples/data/ecoli_test.fastn with min_score 0.5 and 
 ```bash
 python scripts/comprehensive_search.py \
   --input examples/data/test_sequences.fastn \
-  --search-types trna ire pseudoknot hairpin \
+  --search-types trna,ire,pseudoknot,hairpin \
   --output results/comprehensive/
 ```
 
@@ -419,9 +419,10 @@ Submit comprehensive motif search for @examples/data/test_sequences.fastn with a
 
 **Using Script:**
 ```bash
-for f in examples/data/*.fastn; do
-  python scripts/trna_search.py --input "$f" --output results/batch/
-done
+python scripts/trna_search.py \
+  --input-files examples/data/ecoli_test.fastn,examples/data/ecoli_small.fastn \
+  --descriptor trna.general.descr \
+  --output-dir results/batch/
 ```
 
 **Using MCP (in Claude Code):**
@@ -608,14 +609,14 @@ python scripts/trna_search.py --help
 python scripts/trna_search.py --input examples/data/ecoli_test.fastn --verbose
 
 # Test MCP server
-mamba run -p ./env fastmcp dev src/server.py
+mamba run -p ./env fastmcp dev inspector src/server.py
 ```
 
 ### Starting Dev Server
 
 ```bash
 # Run MCP server in development mode
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 ### Test with Claude Code
