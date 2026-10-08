@@ -27,82 +27,66 @@ class MCPTestRunner:
             "summary": {}
         }
 
-        # Find test files
-        self.test_files = list(self.test_data_dir.glob("*.fastn"))[:3]  # Use first 3 files
+        # Find test files: prefer the smallest so the smoke suite stays fast
+        # (the data dir also contains genome-scale FASTA files).
+        self.test_files = sorted(
+            self.test_data_dir.glob("*.fastn"),
+            key=lambda p: p.stat().st_size,
+        )[:3]
         if not self.test_files:
             raise FileNotFoundError(f"No .fastn files found in {test_data_dir}")
 
         print(f"Found {len(self.test_files)} test files: {[f.name for f in self.test_files]}")
 
     def run_tool_test(self, tool_name: str, params: dict, timeout: int = 60) -> dict:
-        """Test a single tool with given parameters."""
+        """Call a tool through a FastMCP 4.x stdio Client.
+
+        Verifies the payload business status (playbook R11): a tool call is only
+        a success when the transport did not error AND the payload status is not
+        an error.
+        """
         try:
-            # Import the server module
-            sys.path.insert(0, str(self.server_path.parent))
-            sys.path.insert(0, str(self.server_path.parent / "src"))
-            from server import mcp
+            import asyncio
+            from fastmcp import Client
 
-            # Get the tool function
-            tools = mcp.get_tools()
-            if hasattr(tools, '__await__'):
-                # Handle async tools
-                import asyncio
-                tools = asyncio.run(tools)
+            async def _call():
+                async with Client(self.server_path) as client:
+                    return await client.call_tool(tool_name, params)
 
-            if tool_name not in tools:
-                return {
-                    "status": "error",
-                    "error": f"Tool '{tool_name}' not found. Available: {list(tools.keys())}"
-                }
-
-            tool = tools[tool_name]
-
-            # Call the tool using the run method (expects dict argument)
             start_time = time.time()
-            result = tool.run(params)
-
-            # Handle async result
-            if hasattr(result, '__await__'):
-                import asyncio
-                result = asyncio.run(result)
-
+            result = asyncio.run(_call())
             end_time = time.time()
 
-            # Extract actual content from ToolResult if needed
-            if hasattr(result, 'content'):
-                result_content = result.content
-            else:
-                result_content = result
+            is_error = getattr(result, "is_error", None)
+            data = getattr(result, "data", None)
+            if data is None:
+                data = getattr(result, "structured_content", None)
+            biz_status = data.get("status") if isinstance(data, dict) else None
+            ok = (is_error is not True) and (biz_status not in ("error", "failed"))
 
             return {
-                "status": "success",
-                "result": result_content,
+                "status": "success" if ok else "error",
+                "is_error": is_error,
+                "business_status": biz_status,
+                "result": data,
+                "error": None if ok else "payload business_status=%s" % biz_status,
                 "execution_time": end_time - start_time,
-                "params": params
+                "params": params,
             }
-
         except Exception as e:
-            return {
-                "status": "error",
-                "error": str(e),
-                "params": params
-            }
+            return {"status": "error", "error": str(e), "params": params}
 
     def test_server_startup(self) -> bool:
         """Test that server starts without errors."""
         test_name = "server_startup"
-        print(f"\n=== Testing {test_name} ===")
-
+        print("\n=== Testing %s ===" % test_name)
         try:
-            # Test import
             src_path = str(self.server_path.parent / "src")
             result = subprocess.run([
-                "python", "-c",
-                f"import sys; sys.path.insert(0, '{self.server_path.parent}'); "
-                f"sys.path.insert(0, '{src_path}'); "
-                f"from server import mcp; print('Server imports successfully')"
+                sys.executable, "-c",
+                "import sys; sys.path.insert(0, '%s'); sys.path.insert(0, '%s'); "
+                "from server import mcp; print('Server imports successfully')" % (self.server_path.parent, src_path)
             ], capture_output=True, text=True, timeout=30, cwd=self.server_path.parent)
-
             success = result.returncode == 0
             self.results["tests"][test_name] = {
                 "status": "passed" if success else "failed",
@@ -110,63 +94,46 @@ class MCPTestRunner:
                 "error": result.stderr.strip() if result.stderr else None,
                 "details": "Server imports and initializes correctly"
             }
-
             if success:
                 print("✅ Server startup test passed")
             else:
                 print("❌ Server startup test failed")
-                print(f"Error: {result.stderr}")
-
+                print("Error: %s" % result.stderr)
             return success
-
         except Exception as e:
-            self.results["tests"][test_name] = {
-                "status": "error",
-                "error": str(e)
-            }
-            print(f"❌ Server startup test error: {e}")
+            self.results["tests"][test_name] = {"status": "error", "error": str(e)}
+            print("❌ Server startup test error: %s" % e)
             return False
 
     def test_tool_listing(self) -> bool:
-        """Test that tools can be listed."""
+        """Test that tools can be listed via the FastMCP 4.x Client."""
         test_name = "tool_listing"
-        print(f"\n=== Testing {test_name} ===")
-
+        print("\n=== Testing %s ===" % test_name)
         try:
-            # Test tool discovery
-            src_path = str(self.server_path.parent / "src")
-            result = subprocess.run([
-                "python", "-c",
-                f"import sys; sys.path.insert(0, '{self.server_path.parent}'); "
-                f"sys.path.insert(0, '{src_path}'); "
-                f"from server import mcp; import asyncio; "
-                f"tools = asyncio.run(mcp.get_tools()) if hasattr(mcp.get_tools(), '__await__') else mcp.get_tools(); "
-                f"print(f'Found {{len(tools)}} tools'); "
-                f"[print(f'  - {{name}}') for name in sorted(tools.keys())]"
-            ], capture_output=True, text=True, timeout=30, cwd=self.server_path.parent)
+            import asyncio
+            from fastmcp import Client
 
-            success = result.returncode == 0 and "tools" in result.stdout
+            async def _list():
+                async with Client(self.server_path) as client:
+                    return await client.list_tools()
 
+            tools = asyncio.run(_list())
+            names = sorted(tool.name for tool in tools)
+            output = "Found %d tools\n" % len(names) + "\n".join("  - " + n for n in names)
+            success = len(names) > 0
             self.results["tests"][test_name] = {
                 "status": "passed" if success else "failed",
-                "output": result.stdout.strip(),
-                "error": result.stderr.strip() if result.stderr else None
+                "output": output, "error": None
             }
-
             if success:
                 print("✅ Tool listing test passed")
-                print(result.stdout.strip())
+                print(output)
             else:
                 print("❌ Tool listing test failed")
-
             return success
-
         except Exception as e:
-            self.results["tests"][test_name] = {
-                "status": "error",
-                "error": str(e)
-            }
-            print(f"❌ Tool listing test error: {e}")
+            self.results["tests"][test_name] = {"status": "error", "error": str(e)}
+            print("❌ Tool listing test error: %s" % e)
             return False
 
     def test_sync_tools(self) -> bool:
@@ -237,82 +204,58 @@ class MCPTestRunner:
             return False
 
     def test_submit_workflow(self) -> bool:
-        """Test submit -> status -> result workflow."""
+        """Test submit -> status -> result within a single server session.
+
+        Background jobs run in daemon threads inside the server process, so the
+        whole workflow must happen while one Client session is open.
+        """
         test_name = "submit_workflow"
-        print(f"\n=== Testing {test_name} ===")
-
+        print("\n=== Testing %s ===" % test_name)
         try:
-            # Submit a batch job
-            submit_result = self.run_tool_test(
-                "submit_batch_trna_search",
-                {
-                    "input_files": [str(f) for f in self.test_files[:2]],
-                    "job_name": "integration_test"
-                }
-            )
+            import asyncio
+            from fastmcp import Client
 
-            if submit_result["status"] != "success":
-                self.results["tests"][test_name] = {
-                    "status": "failed",
-                    "error": "Failed to submit job",
-                    "submit_result": submit_result
-                }
-                print("❌ Submit workflow test failed at submission")
-                return False
+            async def _workflow():
+                async with Client(self.server_path) as client:
+                    sub = await client.call_tool(
+                        "submit_batch_trna_search",
+                        {"input_files": [str(f) for f in self.test_files[:2]],
+                         "descriptor": "trna.general.descr",
+                         "job_name": "integration_test"})
+                    sub_data = getattr(sub, "data", None) or {}
+                    jid = sub_data.get("job_id")
+                    if not jid:
+                        return {"ok": False, "error": "no job_id", "submit": sub_data}
+                    terminal = {"completed", "failed", "cancelled"}
+                    st, status_data = None, None
+                    deadline = time.time() + 180
+                    while time.time() < deadline:
+                        s = await client.call_tool("get_job_status", {"job_id": jid})
+                        status_data = getattr(s, "data", None) or {}
+                        st = status_data.get("status")
+                        if st in terminal:
+                            break
+                        await asyncio.sleep(1)
+                    log = getattr(await client.call_tool("get_job_log", {"job_id": jid, "tail": 10}), "data", None)
+                    res = getattr(await client.call_tool("get_job_result", {"job_id": jid}), "data", None)
+                    return {"ok": st == "completed" and (res or {}).get("status") == "success",
+                            "job_id": jid, "terminal": st, "status": status_data,
+                            "log": log, "result": res, "submit": sub_data}
 
-            result_data = submit_result["result"]
-            if isinstance(result_data, dict):
-                job_id = result_data.get("job_id")
+            wf = asyncio.run(_workflow())
+            self.results["tests"][test_name] = {
+                "status": "passed" if wf["ok"] else "failed",
+                "job_terminal_status": wf.get("terminal"),
+                "details": wf,
+            }
+            if wf["ok"]:
+                print("✅ Submit workflow test passed")
             else:
-                # Handle string or other formats
-                job_id = None
-                if isinstance(result_data, str) and "job_id" in result_data:
-                    # Try to extract job_id from string
-                    import json
-                    try:
-                        parsed = json.loads(result_data)
-                        job_id = parsed.get("job_id")
-                    except:
-                        pass
-            if not job_id:
-                self.results["tests"][test_name] = {
-                    "status": "failed",
-                    "error": "No job_id returned from submit",
-                    "submit_result": submit_result
-                }
-                print("❌ Submit workflow test failed - no job_id")
-                return False
-
-            print(f"  Job submitted: {job_id}")
-
-            # Check status
-            status_result = self.run_tool_test("get_job_status", {"job_id": job_id})
-
-            # Wait a bit and check again
-            time.sleep(2)
-            status_result2 = self.run_tool_test("get_job_status", {"job_id": job_id})
-
-            # Try to get logs
-            log_result = self.run_tool_test("get_job_log", {"job_id": job_id, "tail": 10})
-
-            self.results["tests"][test_name] = {
-                "status": "passed",
-                "job_id": job_id,
-                "submit_result": submit_result,
-                "status_result": status_result,
-                "status_result2": status_result2,
-                "log_result": log_result
-            }
-
-            print("✅ Submit workflow test passed")
-            return True
-
+                print("❌ Submit workflow test failed (%s)" % wf.get("terminal"))
+            return wf["ok"]
         except Exception as e:
-            self.results["tests"][test_name] = {
-                "status": "error",
-                "error": str(e)
-            }
-            print(f"❌ Submit workflow test error: {e}")
+            self.results["tests"][test_name] = {"status": "error", "error": str(e)}
+            print("❌ Submit workflow test error: %s" % e)
             return False
 
     def run_all_tests(self) -> dict:
@@ -381,7 +324,7 @@ def main():
         results = runner.run_all_tests()
 
         # Save results
-        report_path = Path("reports/integration_test_results.json")
+        report_path = Path("results/integration_test_results.json")
         report_path.write_text(json.dumps(results, indent=2))
         print(f"\n📄 Detailed results saved to: {report_path}")
 
