@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from lib.rnamotif import run_rnamotif_search
 from lib.io import validate_fasta_file, format_results_header, save_text
-from lib.utils import extract_sequence_info, format_match_summary, generate_execution_metadata
+from lib.utils import extract_sequence_info, format_match_summary, generate_execution_metadata, split_input_files, run_batch_search
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -203,8 +203,12 @@ def main():
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument('--input', '-i', required=True,
+    parser.add_argument('--input', '-i',
                        help='Input FASTA file containing RNA sequences')
+    parser.add_argument('--input-files',
+                       help='Comma-separated list of FASTA files for batch mode')
+    parser.add_argument('--output-dir',
+                       help='Output directory for batch mode results')
     parser.add_argument('--output', '-o',
                        help='Output file for results (default: stdout)')
     parser.add_argument('--config', '-c',
@@ -230,6 +234,18 @@ def main():
         'strict_mode': args.strict,
         'verbose': args.verbose
     }
+
+    # Batch mode: process multiple files into --output-dir.
+    if args.input_files:
+        files = split_input_files(args.input_files)
+        if not files:
+            print("❌ Error: --input-files is empty")
+            return 1
+        return run_batch_search(files, run_pseudoknot_search, args.output_dir, config=config, **kwargs)
+
+    if not args.input:
+        print("❌ Error: --input/-i is required (or use --input-files)")
+        return 1
 
     # Run
     try:

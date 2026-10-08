@@ -3,6 +3,7 @@
 Common functions extracted from use case scripts.
 """
 from typing import Dict, Any, List, Union, Optional
+from pathlib import Path
 import re
 
 
@@ -206,3 +207,35 @@ def generate_execution_metadata(
         'execution_time_seconds': execution_time,
         'version': '1.0.0'
     }
+
+def split_input_files(value: Optional[str]) -> List[str]:
+    """Parse a ``--input-files`` value (comma/newline separated) into a path list."""
+    if not value:
+        return []
+    return [p.strip() for p in str(value).replace(",", "\n").split() if p.strip()]
+
+
+def run_batch_search(files, run_one, output_dir: Optional[str] = None, **kwargs) -> int:
+    """Run ``run_one`` for each input file, writing one output per file.
+
+    Returns an exit code: 0 if every file succeeded, 1 if any failed.
+    """
+    out_dir = Path(output_dir) if output_dir else Path("results")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    failures = 0
+    for f in files:
+        out_path = out_dir / f"{Path(f).stem}_results.txt"
+        try:
+            res = run_one(input_file=f, output_file=str(out_path), **kwargs)
+        except Exception as e:  # noqa: BLE001 - surfaced to the caller
+            print(f"❌ {f}: {e}")
+            failures += 1
+            continue
+        if isinstance(res, dict) and res.get("status") == "success":
+            n = (res.get("metadata") or {}).get("num_matches")
+            print(f"✅ {f}: {n} matches -> {out_path}")
+        else:
+            err = res.get("error") if isinstance(res, dict) else res
+            print(f"❌ {f}: {err}")
+            failures += 1
+    return 1 if failures else 0

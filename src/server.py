@@ -371,8 +371,7 @@ def submit_batch_trna_search(
         args={
             "input_files": inputs_str,
             "descriptor": descriptor,
-            "output_dir": output_dir,
-            "batch_mode": True
+            "output_dir": output_dir
         },
         job_name=job_name or f"batch_trna_{len(input_files)}_files"
     )
@@ -413,8 +412,7 @@ def submit_batch_ire_search(
             "input_files": inputs_str,
             "min_score": min_score,
             "max_results": max_results,
-            "output_dir": output_dir,
-            "batch_mode": True
+            "output_dir": output_dir
         },
         job_name=job_name or f"batch_ire_{len(input_files)}_files"
     )
@@ -452,8 +450,7 @@ def submit_batch_pseudoknot_search(
         args={
             "input_files": inputs_str,
             "pk_type": pk_type,
-            "output_dir": output_dir,
-            "batch_mode": True
+            "output_dir": output_dir
         },
         job_name=job_name or f"batch_pseudoknot_{len(input_files)}_files"
     )
@@ -491,8 +488,7 @@ def submit_batch_hairpin_search(
         args={
             "input_files": inputs_str,
             "hairpin_type": hairpin_type,
-            "output_dir": output_dir,
-            "batch_mode": True
+            "output_dir": output_dir
         },
         job_name=job_name or f"batch_hairpin_{len(input_files)}_files"
     )

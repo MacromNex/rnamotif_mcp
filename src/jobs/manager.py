@@ -1,12 +1,13 @@
 """Job management for long-running tasks."""
 
+import sys
 import uuid
 import json
 import subprocess
 import threading
 from pathlib import Path
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from enum import Enum
 from loguru import logger
 
@@ -17,6 +18,9 @@ class JobStatus(Enum):
     FAILED = "failed"
     CANCELLED = "cancelled"
 
+# Outcome keys that a search script may write into the job directory.
+_ARTIFACT_EXCLUDE = {"metadata.json", "job.log", "output.json"}
+
 class JobManager:
     """Manages asynchronous job execution."""
 
@@ -24,6 +28,7 @@ class JobManager:
         self.jobs_dir = jobs_dir or Path(__file__).parent.parent.parent / "jobs"
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
         self._running_jobs: Dict[str, subprocess.Popen] = {}
+        self._cancelled: set = set()
 
     def submit_job(
         self,
@@ -69,6 +74,28 @@ class JobManager:
             "message": f"Job submitted. Use get_job_status('{job_id}') to check progress."
         }
 
+    def _build_command(self, script_path: str, args: Dict, job_dir: Path) -> List[str]:
+        """Build the subprocess command for a job.
+
+        Uses the interpreter running this server (``sys.executable``) rather than
+        a bare ``python`` so jobs work even when ``env/bin`` is not on ``PATH``
+        (e.g. when the server is launched via an absolute interpreter path).
+        """
+        cmd = [sys.executable, script_path]
+        has_output_dir = False
+        for key, value in args.items():
+            if value is None:
+                continue
+            flag = f"--{key.replace('_', '-')}"
+            if flag in ("--output", "--output-dir"):
+                has_output_dir = True
+            cmd.extend([flag, str(value)])
+        # Give the script a directory to write artifacts into (unless the caller
+        # already chose one). The manager then records them in output.json.
+        if not has_output_dir:
+            cmd.extend(["--output-dir", str(job_dir)])
+        return cmd
+
     def _start_job(self, job_id: str, script_path: str, args: Dict, job_dir: Path):
         """Start job execution in background thread."""
         def run_job():
@@ -77,18 +104,10 @@ class JobManager:
             metadata["started_at"] = datetime.now().isoformat()
             self._save_metadata(job_id, metadata)
 
+            returncode = None
             try:
-                # Build command
-                cmd = ["python", script_path]
-                for key, value in args.items():
-                    if value is not None:
-                        cmd.extend([f"--{key.replace('_', '-')}", str(value)])
+                cmd = self._build_command(script_path, args, job_dir)
 
-                # Set output paths
-                output_file = job_dir / "output.json"
-                cmd.extend(["--output", str(output_file)])
-
-                # Run script
                 log_file = job_dir / "job.log"
                 with open(log_file, 'w') as log:
                     process = subprocess.Popen(
@@ -99,13 +118,17 @@ class JobManager:
                     )
                     self._running_jobs[job_id] = process
                     process.wait()
+                    returncode = process.returncode
 
-                # Update status
-                if process.returncode == 0:
+                # Terminal status is conserved: a cancelled job is never
+                # overwritten by the process return code.
+                if job_id in self._cancelled:
+                    metadata["status"] = JobStatus.CANCELLED.value
+                elif returncode == 0:
                     metadata["status"] = JobStatus.COMPLETED.value
                 else:
                     metadata["status"] = JobStatus.FAILED.value
-                    metadata["error"] = f"Process exited with code {process.returncode}"
+                    metadata["error"] = f"Process exited with code {returncode}"
 
             except Exception as e:
                 metadata["status"] = JobStatus.FAILED.value
@@ -114,11 +137,37 @@ class JobManager:
 
             finally:
                 metadata["completed_at"] = datetime.now().isoformat()
+                metadata["returncode"] = returncode
                 self._save_metadata(job_id, metadata)
+                if metadata["status"] == JobStatus.COMPLETED.value:
+                    self._write_output(job_id, job_dir, metadata)
                 self._running_jobs.pop(job_id, None)
 
         thread = threading.Thread(target=run_job, daemon=True)
         thread.start()
+
+    def _write_output(self, job_id: str, job_dir: Path, metadata: Dict):
+        """Persist a machine-readable result for a completed job."""
+        artifacts = []
+        for p in sorted(job_dir.iterdir()):
+            if p.name in _ARTIFACT_EXCLUDE:
+                continue
+            artifacts.append({
+                "name": p.name,
+                "path": str(p),
+                "size": p.stat().st_size if p.is_file() else None,
+                "type": "file" if p.is_file() else "dir",
+            })
+        output = {
+            "status": JobStatus.COMPLETED.value,
+            "job_id": job_id,
+            "job_name": metadata.get("job_name"),
+            "returncode": metadata.get("returncode"),
+            "output_dir": str(job_dir),
+            "artifacts": artifacts,
+        }
+        with open(job_dir / "output.json", 'w') as f:
+            json.dump(output, f, indent=2)
 
     def get_job_status(self, job_id: str) -> Dict[str, Any]:
         """Get status of a submitted job."""
@@ -135,7 +184,7 @@ class JobManager:
             "completed_at": metadata.get("completed_at")
         }
 
-        if metadata["status"] == JobStatus.FAILED.value:
+        if metadata["status"] in (JobStatus.FAILED.value, JobStatus.CANCELLED.value):
             result["error"] = metadata.get("error")
 
         return result
@@ -152,11 +201,11 @@ class JobManager:
                 "error": f"Job not completed. Current status: {metadata['status']}"
             }
 
-        # Load output
+        # Load the machine-readable result written by _write_output.
         job_dir = self.jobs_dir / job_id
         output_file = job_dir / "output.json"
 
-        if output_file.exists():
+        if output_file.exists() and output_file.is_file():
             with open(output_file) as f:
                 result = json.load(f)
             return {"status": "success", "result": result}
@@ -184,6 +233,7 @@ class JobManager:
     def cancel_job(self, job_id: str) -> Dict[str, Any]:
         """Cancel a running job."""
         if job_id in self._running_jobs:
+            self._cancelled.add(job_id)
             self._running_jobs[job_id].terminate()
             metadata = self._load_metadata(job_id)
             metadata["status"] = JobStatus.CANCELLED.value
