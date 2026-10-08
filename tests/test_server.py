@@ -4,6 +4,7 @@ Test script to verify MCP server functionality
 """
 
 import subprocess
+import sys
 import json
 import tempfile
 import time
@@ -108,12 +109,12 @@ def test_comprehensive_search():
                 print("✅ Comprehensive search test passed")
                 return True
             else:
-                print(f"⚠️  Comprehensive search warning: {result.stderr}")
-                return True  # Don't fail on warnings
+                print(f"❌ Comprehensive search failed: {result.stderr.strip()}")
+                return False
 
     except Exception as e:
-        print(f"⚠️  Comprehensive search error: {e}")
-        return True  # Don't fail the whole test
+        print(f"❌ Comprehensive search error: {e}")
+        return False
 
 if __name__ == "__main__":
     print("🧪 Testing rnamotif MCP Server")
@@ -141,5 +142,7 @@ if __name__ == "__main__":
 
     print("\n📖 Next steps:")
     print("  1. Start server: mamba run -p ./env python src/server.py")
-    print("  2. Test with: mamba run -p ./env fastmcp dev src/server.py")
+    print("  2. Test with: mamba run -p ./env fastmcp dev inspector src/server.py")
     print("  3. Install: fastmcp install claude-code src/server.py")
+
+    sys.exit(0 if success else 1)
