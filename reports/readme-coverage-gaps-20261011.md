@@ -151,7 +151,9 @@ md5sum /tmp/probe_subset.fastn examples/data/ecoli_subset.fastn
 ### 5.2 观察项（未改，待定）
 
 **O1（措辞存疑）**：`scripts/README.md` 写 "**Recommended**: Use `trna.general.descr` for better match rates"，`README.md:121` 注释 "for better matches"。
-实测在 `examples/data/ecoli_test.fastn` 上：`trna.descr` → **1730** 命中、`trna.general.descr` → **422** 命中，即 general 的**命中数更少**（general 是 E. coli 精选描述符，可能更准但更少）。"better match rates" 若指数量则与实测相反。**未改**，待确认措辞。
+实测在 `examples/data/ecoli_test.fastn` 上：`trna.descr` → **1730** 命中、`trna.general.descr` → **422** 命中，即 general 的**命中数更少**（general 是 E. coli 精选描述符，可能更准但更少）。"better match rates" 若指数量则与实测相反。
+
+> **决定（用户 2026-10-11 明确）**：**只记录，不改措辞**。`scripts/README.md` 与 `README.md:121` 的相关措辞**保持原样**；本项作为已知措辞存疑长期登记，不修改任何文档。
 
 ### 5.3 逐项结果（全部 rc=0，除注明）
 
