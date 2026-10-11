@@ -82,6 +82,9 @@ mamba activate ./env
 # Install MCP dependencies
 pip install fastmcp loguru click pandas numpy tqdm
 
+# Install the C build toolchain (lexer/parser generators)
+mamba install -p ./env -c conda-forge flex bison -y
+
 # Build RNAMotif C tools
 cd repo/rnamotif
 make
@@ -534,6 +537,9 @@ The `configs/` directory contains configuration templates:
 mamba create -p ./env python=3.10 -y
 mamba activate ./env
 pip install fastmcp loguru click pandas numpy tqdm
+# NOTE: mamba create resets an existing ./env, so reinstall the C build
+# toolchain (flex/bison) before rebuilding the RNAMotif tools below.
+mamba install -p ./env -c conda-forge flex bison -y
 ```
 
 **Problem:** Import errors
