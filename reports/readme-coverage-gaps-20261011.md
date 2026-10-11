@@ -131,3 +131,34 @@ md5sum /tmp/probe_subset.fastn examples/data/ecoli_subset.fastn
 - 回归：**8/8 通过**。
 - MCP E2E：`fastmcp inspect` 15 tools；sync `search_trna_motifs` success/422；submit→poll→result `completed`+artifacts。
 - 退出码（R17）：坏输入 rc=1；聚合器全失败 rc=2。
+
+---
+
+## 5. README 逐项复查（2026-10-11 第三轮）
+
+对 README 文档集**逐条重跑**（`README.md` 全部可执行项 + `scripts/README.md` + `examples/README.md` + `configs/README.md`）。
+
+### 5.1 本轮新发现并修复的缺陷
+
+**BUG-S（文档缺陷，高影响）**：两个"重建环境"配方缺少 flex/bison。
+- 现象：按 README「Troubleshooting → Recreate environment」执行 `mamba create -p ./env python=3.10 -y` + `pip install …`，随后「Rebuild C tools」`cd repo/rnamotif && make clean && make` → **rc=2，binaries 0/4**，报 `flex: No such file or directory`。
+- 根因：`mamba create -p ./env` 会**重置已存在的环境**（实测 `env/conda-meta` 中 flex/bison 记录消失、env mtime 更新），而该配方未重装 flex/bison —— 与 BUG-N（quick_setup 缺 flex）同类。
+- 修复：`README.md` 两处配方各补 `mamba install -p ./env -c conda-forge flex bison -y`
+  （:79-88 Manual Installation、:534-538 Troubleshooting）；commit `34a53f8`（tag `v0.0.7`）。
+  `quick_setup.sh` 早已处理；`reports/*` 为历史记录，不改。
+- 验证：修后完整配方逐步执行 → 全部 rc=0、**binaries 4/4**、rnamotif 实跑 rc=0、trna 搜索 422 命中。
+
+### 5.2 观察项（未改，待定）
+
+**O1（措辞存疑）**：`scripts/README.md` 写 "**Recommended**: Use `trna.general.descr` for better match rates"，`README.md:121` 注释 "for better matches"。
+实测在 `examples/data/ecoli_test.fastn` 上：`trna.descr` → **1730** 命中、`trna.general.descr` → **422** 命中，即 general 的**命中数更少**（general 是 E. coli 精选描述符，可能更准但更少）。"better match rates" 若指数量则与实测相反。**未改**，待确认措辞。
+
+### 5.3 逐项结果（全部 rc=0，除注明）
+
+- `README.md`：安装(quick_setup/manual/make)、脚本用法(trna×2/ire/rmfmt/rmprune/rm2ct)、MCP 安装(fastmcp install/claude mcp add/list)、Claude 交互、Examples 1-4、Troubleshooting(recreate/import/**make clean&&make**/claude mcp/server load/ls jobs)、Development(help×6/dev inspector×2/claude mcp add -dev/claude) —— **33 项 rc=0**；`gemini` 段按跳过范围未执行。
+- `scripts/README.md`：:47/:50/:53/:56/:59/:65 + workflow(:110-136) + testing(:139-143) + :265 —— **全部 rc=0**。
+- `examples/README.md`：:34/:45/:56 + Pipeline(:67-76) + Quick(:85-87) + :135/:165 —— **全部 rc=0**（genome tRNA=1730、IRE=10、ecoli_subset=140）；:157 `head -10000 >` 仍未执行（会覆写跟踪文件，见 §1）。
+- `configs/README.md`：占位符用真实文件等代 —— 全部 rc=0（见 §2）。
+
+### 5.4 回归
+env 重建后全量回归 **8/8 通过**；`fastmcp inspect` 15 tools。
