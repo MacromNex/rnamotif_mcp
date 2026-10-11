@@ -71,8 +71,8 @@ def run_pseudoknot_search(input_file, output_file=None, strict_mode=False, pk_ty
     if strict_mode:
         cmd.append("-sh")
 
-    if verbose:
-        cmd.append("-v")
+    # NB: rnamotif's -v means "print version information" and skips the
+    # search entirely, so it must never be used for verbosity.
 
     cmd.append(input_file)
 

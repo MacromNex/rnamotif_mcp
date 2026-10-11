@@ -59,8 +59,8 @@ def run_ire_search(input_file, output_file=None, min_score=0.0, verbose=False):
     # Build command
     cmd = [rnamotif_path, "-descr", str(descr_file)]
 
-    if verbose:
-        cmd.append("-v")
+    # NB: rnamotif's -v means "print version information" and skips the
+    # search entirely, so it must never be used for verbosity.
 
     cmd.append(input_file)
 

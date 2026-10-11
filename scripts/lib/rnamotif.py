@@ -134,8 +134,8 @@ def run_rnamotif_search(
     if strict_mode:
         cmd.append("-sh")
 
-    if verbose:
-        cmd.append("-v")
+    # NB: rnamotif's -v means "print version information" and skips the
+    # search entirely, so it must never be used for verbosity.
 
     cmd.append(str(input_path))
 
