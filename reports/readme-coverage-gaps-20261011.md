@@ -107,3 +107,27 @@ mamba run -p ./env python scripts/ire_search.py --input examples/data/ecoli_test
 head -10000 examples/data/ecoli_genome.fastn > /tmp/probe_subset.fastn
 md5sum /tmp/probe_subset.fastn examples/data/ecoli_subset.fastn
 ```
+
+---
+
+## 4. 全项目复查（2026-10-11）发现的文档不完整项（仅登记，不改 README）
+
+第二轮复查（工具名/参数/路径/引用/密钥/回归/MCP E2E）结论：**实现与代码侧无缺陷**，仅发现下列**文档不完整**，按「不改 README、只登记」处理。
+
+| # | 位置 | 现象 | 影响 | 处理 |
+|---|---|---|---|---|
+| G1 | `scripts/README.md:70-76`（Command-line Options） | 未列出批处理参数 `--input-files` / `--output-dir` | `README.md:424-426`（Example 4）与代码（`scripts/*_search.py`）都已使用这两个参数，唯有该选项表缺记，**选项参考不完整** | **登记，不改**（如需，可补两行到选项表） |
+| G2 | `README.md:641`（Performance Notes → Memory Usage） | 写"Environment: ~1.2GB total" | 实测 `du -sh env` = **441M**（含后装的 flex/bison）；数字偏大 | **登记，不改** |
+
+补充说明：G1 是本次修复（BUG-E 批处理、BUG-M 文档）引入的**文档滞后**，非代码缺陷——代码行为正确（`--input-files a,b --output-dir DIR` 实测可用）。
+
+### 复查其余项结论（全部通过）
+- git 状态：`main` 干净；`origin/main` 未写入（`871b1df`）；13 个分支全部已并入 main。
+- 跟踪卫生：142 个跟踪文件；`env/ repo/ results/ jobs/` 均未跟踪；无 `.pyc`；无未跟踪文件。
+- `.gitignore`：`/data/`、`/jobs/` 已锚定；`tests/`、`examples/data/` 正常跟踪；`src/jobs/` 未被误吞。
+- 引用完整性：`src.server` + 6 脚本 + 5 use_case + 3 lib 全部 import OK；代码内路径字面量 **0 处缺失**。
+- 工具一致性：README 记录的 15 个工具 == server 实际 15 个。
+- 凭据扫描：明文凭据 0、高熵密钥/私钥 0、commit 信息 0。
+- 回归：**8/8 通过**。
+- MCP E2E：`fastmcp inspect` 15 tools；sync `search_trna_motifs` success/422；submit→poll→result `completed`+artifacts。
+- 退出码（R17）：坏输入 rc=1；聚合器全失败 rc=2。
