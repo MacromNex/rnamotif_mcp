@@ -482,9 +482,9 @@ The `examples/data/` directory contains sample data for testing:
 
 | File | Description | Use With | Size |
 |------|-------------|----------|------|
-| `ecoli_test.fastn` | Small E. coli sequences for quick testing | All search tools | ~50KB |
-| `ecoli_small.fastn` | Medium-sized E. coli sequences | Batch testing | ~3MB |
-| `ecoli_large.fastn` | Large E. coli sequence set | Submit API testing | ~5.6MB |
+| `ecoli_test.fastn` | E. coli genome (same file as ecoli_genome.fastn) | All search tools | ~5.6MB |
+| `ecoli_small.fastn` | Small E. coli sequence subset | Batch testing | ~60KB |
+| `ecoli_large.fastn` | Medium E. coli sequence set | Submit API testing | ~3MB |
 | `ecoli_genome.fastn` | Full E. coli genome sequences | Comprehensive analysis | ~5.6MB |
 | `test_sequences.fastn` | General test sequences | Quick validation | ~1KB |
 | `sample_sequences.fastn` | GenBank RNA sequences | General testing | ~2.6MB |

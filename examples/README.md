@@ -33,7 +33,7 @@ mamba activate ./env  # or: conda activate ./env
 # Search for tRNA in E. coli genome (best results)
 python examples/use_case_1_trna_search.py examples/data/ecoli_genome.fastn -v --output results/trna_matches.txt
 
-# Expected output: ~425 tRNA matches with structure annotations
+# Measured output: 1730 tRNA matches with structure annotations (trna.descr, ecoli_genome.fastn)
 ```
 
 ### Example 2: Iron Response Element Search
@@ -44,7 +44,7 @@ mamba activate ./env
 # Search for IRE elements
 python examples/use_case_2_ire_search.py examples/data/ecoli_genome.fastn -s 0.0 -v --output results/ire_matches.txt
 
-# Expected output: ~13 IRE matches with quality scores
+# Measured output: 10 IRE matches with quality scores (ire.descr, ecoli_genome.fastn, -s 0.0)
 ```
 
 ### Example 3: Results Formatting and Processing
@@ -169,9 +169,9 @@ python examples/use_case_1_trna_search.py examples/data/ecoli_subset.fastn -v
 
 | Data File | Size | Sequences | tRNA Matches | Execution Time |
 |-----------|------|-----------|--------------|----------------|
-| test_sequences.fastn | 585 bytes | 8 | 0-2 | ~1 second |
-| sample_sequences.fastn | 2.6MB | ~1,400 | 50-100 | ~15 seconds |
-| ecoli_genome.fastn | 5.6MB | Full genome | 400+ | ~30 seconds |
+| test_sequences.fastn | 585 bytes | 8 | 0 | ~1 second |
+| sample_sequences.fastn | 2.6MB | 4,067 | ~2,700 | ~15 seconds |
+| ecoli_genome.fastn | 5.6MB | 495 | ~1,730 | ~30 seconds |
 
 ## Notes
 
