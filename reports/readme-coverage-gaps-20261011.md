@@ -43,7 +43,9 @@ python examples/use_case_1_trna_search.py examples/data/ecoli_subset.fastn -v
 - 未执行理由：命令的正确性依赖"`ecoli_genome.fastn` 仍是当初那份"；一旦上游数据变化，它会**静默改写**跟踪文件（R13/R5）。
 - 下游命令（真正的验证目标）已单独执行：`python examples/use_case_1_trna_search.py examples/data/ecoli_subset.fastn -v` → rc=0。
 
-**是否需要改 README**（结论）：**不作强制修改**。该片段作为"如何造子集"的示例本身有效；若后续要收紧，建议仅把产物写到非跟踪目录（如 `results/`）或用脚本的 `-o`，而不是改写 `examples/data/`。本报告只登记现状，不代改。
+**是否需要改 README**（结论）：**不改**。该片段作为"如何造子集"的示例本身有效；产物落在 `examples/data/`（跟踪目录）只是风格问题，非缺陷。
+
+> **决定（用户 2026-10-11 明确）**：`examples/README.md:157` **保持原样，不做任何修改**；仅在报告中登记现状。（若将来确需收紧，可把产物改写到 `results/` 或用 `-o`，但不在本轮范围。）
 
 ---
 
