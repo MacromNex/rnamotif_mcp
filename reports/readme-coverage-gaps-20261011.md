@@ -112,12 +112,12 @@ md5sum /tmp/probe_subset.fastn examples/data/ecoli_subset.fastn
 
 ## 4. 全项目复查（2026-10-11）发现的文档不完整项（仅登记，不改 README）
 
-第二轮复查（工具名/参数/路径/引用/密钥/回归/MCP E2E）结论：**实现与代码侧无缺陷**，仅发现下列**文档不完整**，按「不改 README、只登记」处理。
+第二轮复查（工具名/参数/路径/引用/密钥/回归/MCP E2E）结论：**实现与代码侧无缺陷**，仅发现下列**文档不完整**，首轮按「只登记」记录，用户在 2026-10-11 指示「修掉」，两条均已修复（见下表）。
 
 | # | 位置 | 现象 | 影响 | 处理 |
 |---|---|---|---|---|
-| G1 | `scripts/README.md:70-76`（Command-line Options） | 未列出批处理参数 `--input-files` / `--output-dir` | `README.md:424-426`（Example 4）与代码（`scripts/*_search.py`）都已使用这两个参数，唯有该选项表缺记，**选项参考不完整** | **登记，不改**（如需，可补两行到选项表） |
-| G2 | `README.md:641`（Performance Notes → Memory Usage） | 写"Environment: ~1.2GB total" | 实测 `du -sh env` = **441M**（含后装的 flex/bison）；数字偏大 | **登记，不改** |
+| G1 | `scripts/README.md`（Command-line Options） | 未列出批处理参数 `--input-files` / `--output-dir` | `README.md:424-426`（Example 4）与代码（`scripts/*_search.py`）都已使用这两个参数，唯有该选项表缺记，**选项参考不完整** | ✅ **已修** `28cec3a`（补 batch-mode 小节） |
+| G2 | `README.md`（Performance Notes → Memory Usage） | 写"Environment: ~1.2GB total" | 实测 `du -sh env` = **441M**（含后装的 flex/bison）；数字偏大 | ✅ **已修** `eaa65ff`（改为 ~450MB） |
 
 补充说明：G1 是本次修复（BUG-E 批处理、BUG-M 文档）引入的**文档滞后**，非代码缺陷——代码行为正确（`--input-files a,b --output-dir DIR` 实测可用）。
 
