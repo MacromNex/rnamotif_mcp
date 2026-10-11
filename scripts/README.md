@@ -74,6 +74,11 @@ All scripts support these common options:
 - `--verbose`, `-v`: Verbose output
 - `--help`, `-h`: Show help
 
+The four search scripts (`trna_search.py`, `ire_search.py`, `pseudoknot_search.py`,
+`hairpin_search.py`) additionally support batch mode:
+- `--input-files`: Comma-separated list of FASTA files (each is searched in turn)
+- `--output-dir`: Directory to write one `<stem>_results.txt` per input file
+
 ### Script-specific Options
 
 #### tRNA Search (`trna_search.py`)
