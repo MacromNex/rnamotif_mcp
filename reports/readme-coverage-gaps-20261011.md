@@ -164,3 +164,38 @@ md5sum /tmp/probe_subset.fastn examples/data/ecoli_subset.fastn
 
 ### 5.4 回归
 env 重建后全量回归 **8/8 通过**；`fastmcp inspect` 15 tools。
+
+---
+
+## 6. README 逐项复查（2026-10-11 第四轮，全文重跑）
+
+应要求把 README 文档集**再逐项重跑一遍**（当前环境：`./env` 刚按修后的配方重建）。
+
+### 6.1 本轮新发现
+
+| # | 现象 | 定性 | 处理 |
+|---|---|---|---|
+| I1 | `fastmcp dev inspector src/server.py`（README:613/620）首次返回 **rc=1**，日志 `MCP Inspector PORT IS IN USE at http://127.0.0.1:6274` | **我方操作遗留**（上一轮 `timeout` 杀掉包装进程但 inspector 子进程残留占用 6274），**非项目缺陷** | 残留进程自行退出后重跑 → **rc=124（存活）✓**。已记录（R8） |
+
+除 I1 外**无新缺陷**。
+
+### 6.2 逐项结果（全部 rc=0 / 通过）
+
+- **README.md**
+  - Installation：`quick_setup.sh` rc=0（4/4 bins）；`mamba create` rc=0；`pip install` rc=0；**修后的 flex/bison 行 rc=0（2/2 generators）**；`make` rc=0（4/4）。
+  - Local Usage：trna(`trna.descr`)=**1730**；trna(`trna.general.descr`)=**422**；ire=**10**；rmfmt/rmprune(245)/rm2ct —— 全 rc=0，产物齐（216785 / 53660 / 29214 / 458890 B）。
+  - MCP 安装/Claude：`fastmcp install --with loguru` → **✔ Connected**；`claude mcp add/list/remove` → Connected；`claude -p` → **15 工具**；dev 注册 `rnamotif-dev` → Connected；收尾还原 `No MCP servers configured`。
+  - Examples 1–4：422 / 10(3>0.5) / 5 文件 / 2 文件批处理 —— 全 rc=0。
+  - Troubleshooting：import、**`make clean && make` rc=0（4/4）**、server load、`ls jobs/` —— 全 rc=0。
+  - Development：`--help`×6、`trna --verbose`=1730、`fastmcp dev inspector`×2 → **rc=124 存活**。
+  - `gemini` 段：跳过范围（未找到 gemini）。
+- **scripts/README.md**：:47/:50/:53/:56/:59/:65 + workflow(:110-136) + testing(:139-143) + :265 —— **全 rc=0**。
+- **examples/README.md**：:34/:45/:56 + Pipeline(:67-76) + Quick(:85-87) + :135/:165 —— **全 rc=0**（1730 / 10 / 140）；`:157 head -10000 >` 仍未执行（覆写跟踪文件，见 §1）。
+- **configs/README.md**：占位符等代 —— 全 rc=0（见 §2）。
+
+### 6.3 收尾验证
+- 全量回归 **8/8**；`fastmcp inspect` 15 tools；MCP E2E sync=success/422、bad=error、job=completed+artifacts。
+- 卫生：工作树干净、0 未跟踪、0 运行期目录被跟踪、binaries 4/4、`origin/main=871b1df` 未写入、凭据 0/0。
+
+### 6.4 事故记录（R8）
+- I1：本轮首跑 `fastmcp dev inspector` 因**上一轮遗留的 inspector 进程占用 6274** 端口而 rc=1；确认残留进程退出后重跑正常（rc=124）。仅影响本地一次检查，**未触及任何跟踪文件**。
