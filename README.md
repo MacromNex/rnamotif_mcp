@@ -643,7 +643,7 @@ claude
 ### Memory Usage
 - **Typical usage**: 40-50MB per search
 - **Large datasets**: Up to 200MB
-- **Environment**: ~1.2GB total
+- **Environment**: ~450MB for `./env` (Python 3.10 + fastmcp + flex/bison)
 
 ### Optimization Tips
 1. Use specific descriptors (e.g., "trna.general.descr") for better performance
