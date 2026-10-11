@@ -199,3 +199,29 @@ env 重建后全量回归 **8/8 通过**；`fastmcp inspect` 15 tools。
 
 ### 6.4 事故记录（R8）
 - I1：本轮首跑 `fastmcp dev inspector` 因**上一轮遗留的 inspector 进程占用 6274** 端口而 rc=1；确认残留进程退出后重跑正常（rc=124）。仅影响本地一次检查，**未触及任何跟踪文件**。
+
+---
+
+## 7. 全项目 + README 逐项复查（2026-10-11 第五轮）
+
+应「再检查一遍」执行；本轮**未发现任何新问题/缺陷**。新增了几个此前未覆盖的检查角度：
+
+| 角度 | 结果 |
+|---|---|
+| 全部跟踪 `.py` 语法编译（`py_compile`） | **0 失败** |
+| `TODO/FIXME/XXX/HACK` 扫描（排除历史 `reports/`） | **0** |
+| 悬空提交（所有分支/标签可达性，25 个本地提交） | **0 悬空** |
+| 被忽略目录内容（env 441M / repo 16M / results 2.6M / jobs 756K） | 均在 `.gitignore` 内 |
+| 残留 rnamotif 进程 | **无** |
+| 上游 clone `repo/rnamotif`（`697ee7f`） | **已跟踪文件改动 0**（只读成立；33 项均为 `??` 构建产物） |
+| 本项目 origin | `871b1df` 未写入；HEAD 领先 origin 21 个提交（本地交付） |
+| import / 路径字面量 / 工具名 | import 全 OK；路径缺失 **0**；工具 **15/15 一致** |
+| 卫生 / 凭据 | 工作树干净、0 未跟踪、0 运行期目录被跟踪、凭据 **0/0/0** |
+
+### README 逐项（本轮再次全量重跑）
+- `README.md`：安装(quick_setup/make)、脚本用法、Examples 1-4、**`make clean && make`=4/4**、`--help`×6、dev inspector 存活 —— **全 rc=0**。
+- `scripts/README.md`、`examples/README.md`、`configs/README.md` —— **全部 rc=0**。
+- 未执行：`gemini` 段（跳过范围）；`examples/README.md:157 head -10000 >`（覆写跟踪文件，见 §1）。
+
+### 收尾
+回归 **8/8**；MCP E2E 15 tools / sync=success(422) / bad=error / job=completed+artifacts；工作树干净。
