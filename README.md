@@ -202,9 +202,11 @@ claude mcp add rnamotif -- $(pwd)/env/bin/python $(pwd)/src/server.py
 claude mcp list
 ```
 
-### Option 3: Configure in settings.json
+### Option 3: Configure via project `.mcp.json`
 
-Add to `~/.claude/settings.json` (replace `<ABS_PATH>` with the absolute path of this repository):
+Claude Code does not read `mcpServers` from `~/.claude/settings.json`. Add the
+entry to `.mcp.json` at the repository root (replace `<ABS_PATH>` with the
+absolute path of this repository), then approve the server once in Claude Code:
 
 ```json
 {
