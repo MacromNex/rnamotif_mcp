@@ -1,0 +1,30 @@
+{
+  "mcp_name": "rnamotif_mcp",
+  "image": "rnamotif_mcp:latest",
+  "image_size": "1.06GB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": [],
+  "weights_baked": [],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 15,
+    "sync_call": {
+      "tool": "search_trna_motifs",
+      "result": "pass",
+      "evidence": "examples/data/ecoli_small.fastn, trna.descr: \"gi|12512704|gb|AE005179|AE005179    0.000 0    1698   74 tataaat ag gta tttaacctg tgt t gattg ctgttaa taatt tacaag gtct aatgagg agat atttatg aatg\""
+    },
+    "async_job": {
+      "tool": "submit_comprehensive_motif_search",
+      "result": "fail",
+      "detail": "job completes (exit 0) but get_job_result fails: \"[Errno 21] Is a directory: '/app/jobs/<id>/output.json'\""
+    }
+  },
+  "known_issues": [
+    "rnamotif's preprocessor creates temp files (rmxd_XXXXXX) in the current working directory; the server and jobs run with cwd=/app, so /app itself is made world-writable in the image (otherwise: 'RM_preprocessor: can't create temp file rmxd_XXXXXX').",
+    "submit_batch_trna_search / submit_batch_ire_search / submit_batch_pseudoknot_search / submit_batch_hairpin_search pass '--input-files a,b --batch-mode True' (src/server.py:367-375 and similar; src/jobs/manager.py:84-85), but the scripts only accept --input/-i, so these jobs fail with 'the following arguments are required: --input/-i'. submit_comprehensive_motif_search works.",
+    "search_trna_motifs parses every rnamotif output line, including the '>' FASTA header lines, as matches (scripts/lib/rnamotif.py:157-160), so num_matches is roughly double the real hit count.",
+    "src/jobs/manager.py:88-89 appends '--output <job_dir>/output.json'; scripts/comprehensive_search.py treats --output as an alias of --output-dir and creates a directory there, so get_job_result fails with 'Is a directory'. The search itself runs."
+  ],
+  "status": "success"
+}
